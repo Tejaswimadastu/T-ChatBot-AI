@@ -19,18 +19,10 @@ st.set_page_config(
 # Load API Key
 # --------------------------
 
-load_dotenv()
-
-api_key = os.getenv(
-    "GEMINI_API_KEY"
-)
-
-if not api_key:
-
-    st.error(
-        "GEMINI_API_KEY not found in .env file"
-    )
-
+try:
+    api_key = st.secrets["GEMINI_API_KEY"]
+except Exception:
+    st.error("GEMINI_API_KEY not found in Streamlit Secrets")
     st.stop()
 
 genai.configure(
