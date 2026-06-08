@@ -1,0 +1,9 @@
+Artificial Intelligence is transforming industries.
+
+Machine Learning is a subset of Artificial Intelligence.
+
+Deep Learning uses neural networks with many layers.
+
+Transformers are widely used in modern NLP applications.
+
+Retrieval Augmented Generation combines retrieval and generation.
