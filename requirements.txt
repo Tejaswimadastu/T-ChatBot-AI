@@ -7,3 +7,7 @@ numpy
 sentence-transformers
 torch
 transformers
+streamlit-mic-recorder
+gtts
+SpeechRecognition
+pydub

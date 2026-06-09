@@ -4,6 +4,10 @@ import google.generativeai as genai
 
 from dotenv import load_dotenv
 from rag import create_rag, ask_question
+from interview import text_to_speech
+from streamlit_mic_recorder import mic_recorder
+
+
 
 # --------------------------
 # Page Config
@@ -19,10 +23,17 @@ st.set_page_config(
 # Load API Key
 # --------------------------
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 try:
     api_key = st.secrets["GEMINI_API_KEY"]
-except Exception:
-    st.error("GEMINI_API_KEY not found in Streamlit Secrets")
+except:
+    api_key = os.getenv("GEMINI_API_KEY")
+
+if not api_key:
+    st.error("Gemini API Key not found")
     st.stop()
 
 genai.configure(
@@ -102,7 +113,9 @@ resume_btn = st.sidebar.button(
 job_match_btn = st.sidebar.button(
     "🎯 ATS Job Match"
 )
-
+voice_interview_btn = st.sidebar.button(
+    "🎤 Mock Interview"
+)
 st.sidebar.markdown("---")
 
 st.sidebar.subheader(
@@ -121,7 +134,11 @@ if st.session_state.last_answer:
         file_name="analysis_report.txt",
         mime="text/plain"
     )
+if "interview_question" not in st.session_state:
+    st.session_state.interview_question = ""
 
+if "interview_score" not in st.session_state:
+    st.session_state.interview_score = []
 # --------------------------
 # Clear Chat
 # --------------------------
@@ -217,7 +234,6 @@ if st.session_state.loaded_files:
             st.write(
                 f"• {file_name}"
             )
-
 # --------------------------
 # Display Chat History
 # --------------------------
@@ -312,6 +328,12 @@ Provide:
 5. Recommended Certifications
 6. Interview Preparation Tips
 """
+elif voice_interview_btn:
+
+    predefined_question = """
+Generate one technical interview question
+from the uploaded resume.
+"""
 
 # --------------------------
 # Chat Input
@@ -383,6 +405,10 @@ if st.session_state.index:
 
         # Display Assistant Message
 
+        
+
+        # Display Assistant Message
+
         with st.chat_message(
             "assistant"
         ):
@@ -390,6 +416,46 @@ if st.session_state.index:
             st.write(
                 answer
             )
+
+            if voice_interview_btn:
+
+                st.subheader(
+                    "🎤 AI Voice Interview"
+                )
+
+                try:
+
+                    audio_file = text_to_speech(
+                        answer
+                    )
+
+                    with open(
+                        audio_file,
+                        "rb"
+                    ) as audio:
+
+                        st.audio(
+                            audio.read(),
+                            format="audio/mp3"
+                        )
+
+                except Exception as e:
+
+                    st.error(
+                        f"Voice Error: {e}"
+                    )
+
+                audio = mic_recorder(
+                    start_prompt="🎙 Start Recording",
+                    stop_prompt="⏹ Stop Recording",
+                    key="voice_interview"
+                )
+
+                if audio:
+
+                    st.success(
+                        "Answer Recorded Successfully!"
+                    )
 
             with st.expander(
                 "📄 Sources"
